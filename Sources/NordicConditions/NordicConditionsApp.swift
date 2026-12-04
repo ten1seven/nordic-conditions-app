@@ -110,7 +110,8 @@ struct MenuBarLabel: View {
             let percent = Fmt.percent(conditions?.percentOpen)
             parts.append(showChange ? [arrow, percent].compactMap { $0 }.joined(separator: " ") : percent)
         }
-        if showSnow { parts.append(Fmt.inches(conditions?.snow24hIn)) }
+        // ❄︎ (text style, since the menubar is monochrome) labels the snow figure, with a proper inch mark.
+        if showSnow { parts.append("❄︎ " + Fmt.inches(conditions?.snow24hIn).replacingOccurrences(of: "\"", with: "″")) }
         if showTemperature { parts.append(Fmt.degrees(conditions?.weather?.temperatureF)) }
         // Warnings, watches and advisories at the menubar center: a warning sign up front.
         let alertMark = showAlerts && !(conditions?.weather?.alerts ?? []).isEmpty
@@ -124,7 +125,8 @@ struct MenuBarLabel: View {
                 Image(systemName: GaugeStyle.glyph)
             }
             if !parts.isEmpty {
-                Text(parts.joined(separator: " · ")).monospacedDigit()
+                // En spaces between the stats read cleaner than dot separators.
+                Text(parts.joined(separator: "\u{2002}")).monospacedDigit()
             }
         }
     }
