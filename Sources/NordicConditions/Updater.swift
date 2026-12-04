@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import Sparkle
@@ -8,7 +9,11 @@ import Sparkle
 @Observable
 final class Updater {
     private(set) var canCheckForUpdates = false
+    /// A version found by the daily check that the person hasn't looked at yet. The app lives in the
+    /// menubar, so Sparkle's window could open unseen behind other apps; the dropdown shows a banner instead.
+    var availableVersion: String?
     @ObservationIgnored private let controller: SPUStandardUpdaterController?
+    @ObservationIgnored private let reminders = GentleReminders()
     @ObservationIgnored private var observation: NSKeyValueObservation?
 
     init() {
@@ -17,8 +22,9 @@ final class Updater {
             controller = nil
             return
         }
-        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: reminders)
         self.controller = controller
+        reminders.onChange = { [weak self] version in self?.availableVersion = version }
         observation = controller.updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] updater, _ in
             let can = updater.canCheckForUpdates
             Task { @MainActor in self?.canCheckForUpdates = can }
@@ -33,4 +39,31 @@ final class Updater {
     }
 
     func checkForUpdates() { controller?.checkForUpdates(nil) }
+
+    /// Brings up the update that was found. Checking again shows the pending update in front.
+    func installAvailableUpdate() {
+        NSApp.activate()
+        controller?.checkForUpdates(nil)
+    }
+}
+
+/// Sparkle's "gentle reminders" for background apps: when a scheduled check finds an update and the app
+/// isn't in front, Sparkle leaves showing it to us and we badge the dropdown instead.
+private final class GentleReminders: NSObject, SPUStandardUserDriverDelegate {
+    var onChange: ((String?) -> Void)?
+
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+
+    func standardUserDriverShouldHandleShowingScheduledUpdate(_ update: SUAppcastItem, andInImmediateFocus immediateFocus: Bool) -> Bool {
+        // Let Sparkle show its window only if the app is already in front (e.g. Settings is open).
+        immediateFocus
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
+        if !state.userInitiated { onChange?(update.displayVersionString) }
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) { onChange?(nil) }
+
+    func standardUserDriverWillFinishUpdateSession() { onChange?(nil) }
 }

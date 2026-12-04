@@ -22,6 +22,7 @@ struct NordicConditionsApp: App {
         MenuBarExtra {
             MenuView()
                 .environment(store)
+                .environment(updater)
         } label: {
             MenuBarLabel()
                 .environment(store)

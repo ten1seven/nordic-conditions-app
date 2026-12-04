@@ -157,6 +157,11 @@ struct SettingsView: View {
 
     private var updatesSection: some View {
         SettingsSection("Updates") {
+            if let available = updater.availableVersion {
+                SettingsRow("Version \(available) is available") {
+                    Button("Install…") { updater.installAvailableUpdate() }
+                }
+            }
             SettingsToggle("Check for updates automatically", isOn: Binding(
                 get: { updater.automaticallyChecks },
                 set: { updater.automaticallyChecks = $0 }

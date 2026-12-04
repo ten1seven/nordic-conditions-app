@@ -48,7 +48,10 @@ enum DebugModes {
         ], for: UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID)
         }
 
-        render(MenuView().environment(store), name: "menu", size: CGSize(width: MenuView.width, height: 0), directory: directory)
+        let updater = Updater()
+        // --fake-update shows the update banner.
+        if CommandLine.arguments.contains("--fake-update") { updater.availableVersion = "1.2.0" }
+        render(MenuView().environment(store).environment(updater), name: "menu", size: CGSize(width: MenuView.width, height: 0), directory: directory)
         render(MenuBarLabel().environment(store).padding(6).background(Color.black), name: "menubar", size: nil, directory: directory)
         let featured = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID
         for id in Set([featured, "snow-mountain-ranch", "breckenridge"]) where store.center(id: id) != nil {

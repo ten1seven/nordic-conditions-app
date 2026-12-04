@@ -4,6 +4,7 @@ import SwiftUI
 /// The menubar dropdown. The featured center is the one shown in the menubar; the header switches it.
 struct MenuView: View {
     @Environment(ConditionsStore.self) private var store
+    @Environment(Updater.self) private var updater
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openURL) private var openURL
@@ -21,6 +22,14 @@ struct MenuView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+            if let version = updater.availableVersion {
+                UpdateBanner(version: version) {
+                    dismiss()
+                    updater.installAvailableUpdate()
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
+            }
             CardHairline()
             // A ScrollView in a MenuBarExtra window gets no height proposal, so measure and cap it.
             ScrollView {
@@ -86,6 +95,14 @@ struct MenuView: View {
         HStack(spacing: 14) {
             Button { showSettings() } label: {
                 Image(systemName: "gearshape").font(.system(size: 14, weight: .medium))
+                    .overlay(alignment: .topTrailing) {
+                        // An update is waiting.
+                        if updater.availableVersion != nil {
+                            Circle().fill(GaugeStyle.brand).frame(width: 7, height: 7)
+                                .overlay(Circle().strokeBorder(CardTheme.surfaceBottom, lineWidth: 1.5))
+                                .offset(x: 3, y: -2)
+                        }
+                    }
             }
             .keyboardShortcut(",")
             .help("Settings")
@@ -337,5 +354,38 @@ private struct CenterRow: View {
         guard let c else { return "" }
         if let km = c.kmOpen { return km < 0.05 ? "0 km" : Fmt.km(km) }
         return "\(c.openSkiTrailCount)/\(c.skiTrails.count) trails"
+    }
+}
+
+/// Shown at the top of the dropdown when the daily check found a newer version.
+private struct UpdateBanner: View {
+    let version: String
+    let install: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 16))
+                .foregroundStyle(GaugeStyle.brand)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Update available").font(.system(size: 12.5, weight: .semibold))
+                Text("Nordic Conditions \(version) is ready to install.")
+                    .font(.system(size: 10.5)).foregroundStyle(CardTheme.secondary)
+            }
+            Spacer(minLength: 6)
+            Button(action: install) {
+                Text("Install")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(red: 0.02, green: 0.07, blue: 0.12))
+                    .padding(.horizontal, 12)
+                    .frame(height: 24)
+                    .background(Capsule().fill(GaugeStyle.brand))
+            }
+            .buttonStyle(.plain)
+            .help("See what's new and install")
+        }
+        .padding(10)
+        .background(GaugeStyle.brand.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(GaugeStyle.brand.opacity(0.35)))
     }
 }
