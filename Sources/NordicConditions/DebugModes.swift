@@ -55,7 +55,7 @@ enum DebugModes {
             store.selectedCenterID = id
             render(DetailView().environment(store), name: "detail-\(id)", size: CGSize(width: 1080, height: 1500), directory: directory)
         }
-        render(SettingsView().environment(store).environment(Updater()), name: "settings", size: nil, directory: directory)
+        render(SettingsView().environment(store).environment(Updater()), name: "settings", size: CGSize(width: 460, height: 1500), directory: directory)
         Task { await store.loadDirectory() }
         let directoryDeadline = Date().addingTimeInterval(30)
         repeat {
