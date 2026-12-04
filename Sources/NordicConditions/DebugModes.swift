@@ -5,6 +5,7 @@ import SwiftUI
 /// Command-line debug aid, run before the UI starts:
 /// `--snapshot <dir>` fetches live conditions, renders the dropdown, the details window (for the
 /// featured center and for Snow Mountain Ranch) and Settings to PNGs, then exits.
+/// `-menubarCenterID <id>` pins a center for that run only; `--fake` / `--fake-alerts` add demo data.
 @MainActor
 enum DebugModes {
     static func runIfRequested() {
@@ -27,7 +28,8 @@ enum DebugModes {
             print("\(center.id): \(state?.conditions != nil ? "ok" : "no data") \(state?.error ?? "") · \(weather) \(state?.conditions?.weatherError ?? "")")
         }
 
-        // History needs a day to build up; with --fake, fake a few changes and alerts so the snapshot shows them.
+        // History needs a day to build up; with --fake, fake a few changes so the snapshot shows them
+        // (the landing page's hero uses this). --fake-alerts also puts two alerts on the pinned center.
         if CommandLine.arguments.contains("--fake") {
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: .now))!
         let fakes: [(String, OpenChange)] = [
@@ -37,6 +39,8 @@ enum DebugModes {
             ("breckenridge", OpenChange(amount: 0.3, unit: .km, since: yesterday)),
         ]
         for (id, change) in fakes { store.setChangeForSnapshot(change, for: id) }
+        }
+        if CommandLine.arguments.contains("--fake-alerts") {
         store.setAlertsForSnapshot([
             WeatherAlertInfo(title: "Winter Storm Warning", severity: .severe, source: "National Weather Service",
                              detailsURL: URL(string: "https://weather.gov"), ends: Date().addingTimeInterval(30 * 3600)),

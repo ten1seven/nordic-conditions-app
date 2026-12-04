@@ -56,6 +56,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 /// What appears in the menubar: an icon plus the chosen stats for one center.
 struct MenuBarLabel: View {
+    /// The menubar draws its items in one colour and strips colour from text, so the amber warning
+    /// sign has to be part of a non-template image. The skier is drawn white or black to match the
+    /// menubar's appearance each time the image is drawn, as a template image would be.
+    static let glyphWithAlert: NSImage = {
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+        let skier = NSImage(systemSymbolName: GaugeStyle.glyph, accessibilityDescription: nil)!
+            .withSymbolConfiguration(config)!
+        let warning = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Weather alert")!
+            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+                .applying(.init(paletteColors: [.black, .systemOrange])))!
+        let gap: CGFloat = 4
+        let size = NSSize(width: skier.size.width + gap + warning.size.width, height: max(skier.size.height, warning.size.height))
+        let image = NSImage(size: size, flipped: false) { _ in
+            let tinted = NSImage(size: skier.size, flipped: false) { rect in
+                skier.draw(in: rect)
+                let dark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                (dark ? NSColor.white : NSColor.black).set()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+            tinted.draw(in: NSRect(x: 0, y: (size.height - skier.size.height) / 2, width: skier.size.width, height: skier.size.height))
+            warning.draw(in: NSRect(x: skier.size.width + gap, y: (size.height - warning.size.height) / 2,
+                                    width: warning.size.width, height: warning.size.height))
+            return true
+        }
+        image.isTemplate = false
+        image.accessibilityDescription = "Nordic Conditions, weather alert"
+        return image
+    }()
+
     @Environment(ConditionsStore.self) private var store
     @AppStorage(Prefs.menubarCenter) private var centerID = Centers.all[0].id
     @AppStorage(Prefs.showOpen) private var showOpen = true
@@ -88,9 +118,13 @@ struct MenuBarLabel: View {
         // MenuBarExtra renders an Image and a Text side by side; an image
         // interpolated inside the Text gets dropped.
         return HStack(spacing: 4) {
-            Image(systemName: GaugeStyle.glyph)
-            if !parts.isEmpty || alertMark {
-                Text((alertMark ? "⚠︎ " : "") + parts.joined(separator: " · ")).monospacedDigit()
+            if alertMark {
+                Image(nsImage: Self.glyphWithAlert)
+            } else {
+                Image(systemName: GaugeStyle.glyph)
+            }
+            if !parts.isEmpty {
+                Text(parts.joined(separator: " · ")).monospacedDigit()
             }
         }
     }
