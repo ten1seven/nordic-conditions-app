@@ -72,10 +72,22 @@ final class ConditionsStore {
         if groomingSchedule.isDue(lastRefresh: lastGroomingRefresh) {
             await refreshGrooming()
         }
+        await refreshWeather(dueOnly: true)
+    }
+
+    /// Weather for centers other than the menubar one refreshes at most this often. Every copy of the app
+    /// shares one WeatherKit quota (500k calls a month), and only the menubar center is on screen all day.
+    static let otherCentersWeatherInterval: TimeInterval = 3 * 3600
+
+    /// When each center's weather was last requested, successful or not, so a failing source isn't
+    /// retried every minute.
+    @ObservationIgnored private var weatherRequested: [String: Date] = [:]
+
+    private func isWeatherDue(_ center: Center) -> Bool {
+        let pinned = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID
+        let interval = center.id == pinned ? weatherInterval : max(weatherInterval, Self.otherCentersWeatherInterval)
         // A small allowance so the schedule doesn't slip a minute on the minute tick.
-        if (lastWeatherRefresh ?? .distantPast) <= .now.addingTimeInterval(-weatherInterval + 30) {
-            await refreshWeather()
-        }
+        return (weatherRequested[center.id] ?? .distantPast) <= .now.addingTimeInterval(-interval + 30)
     }
 
     func conditions(for id: String) -> CenterConditions? { states[id]?.conditions }
@@ -187,11 +199,14 @@ final class ConditionsStore {
         lastGroomingRefresh = .now
     }
 
-    func refreshWeather() async {
+    /// Weather for every center, or with `dueOnly` just the ones whose schedule has come round.
+    func refreshWeather(dueOnly: Bool = false) async {
         guard !isRefreshingWeather else { return }
+        let list = dueOnly ? centers.filter(isWeatherDue) : centers
+        guard !list.isEmpty else { return }
         isRefreshingWeather = true
         defer { isRefreshingWeather = false }
-        await fetchWeather(centers)
+        await fetchWeather(list)
         lastWeatherRefresh = .now
         if weatherAttribution == nil,
            states.values.contains(where: { $0.conditions?.weather?.isWeatherKit == true }) {
@@ -201,6 +216,7 @@ final class ConditionsStore {
 
     private func fetchWeather(_ list: [Center]) async {
         // Weather can use the coordinates from a center's report, so read those first.
+        for center in list { weatherRequested[center.id] = .now }
         let targets = list.map { ($0, states[$0.id]?.conditions) }
         await withTaskGroup(of: (String, Result<WeatherSummary, Error>).self) { group in
             for (center, conditions) in targets {

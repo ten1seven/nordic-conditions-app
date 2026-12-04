@@ -67,8 +67,9 @@ Notes:
 ## Weather and WeatherKit
 
 Weather comes from Apple Weather (WeatherKit), falling back to Open-Meteo and then the National Weather Service.
-It refreshes hourly by default (Apple's forecasts update about that often, and every copy of the app shares
-the developer account's WeatherKit quota); trail reports refresh at 8 AM and 2 PM (both configurable in Settings).
+The menubar center's weather refreshes hourly by default and every other center's every 3 hours (Apple's forecasts
+update about hourly, and every copy of the app shares the developer account's WeatherKit quota of 500k calls a
+month); the refresh button updates everything. Trail reports refresh at 8 AM and 2 PM (both configurable in Settings).
 
 WeatherKit is a restricted entitlement, so `scripts/build-app.sh` only enables it when
 `Resources/embedded.provisionprofile` exists. That's a **Developer ID** provisioning profile (macOS) for the App ID

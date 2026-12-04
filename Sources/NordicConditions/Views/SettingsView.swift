@@ -72,6 +72,8 @@ struct SettingsView: View {
                     Text("1 hour").tag(60)
                     Text("2 hours").tag(120)
                 }
+                Text("For the menu bar center. Other centers update every 3 hours, or whenever you click refresh.")
+                    .font(.caption).foregroundStyle(.secondary)
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
                 if let loginError {
