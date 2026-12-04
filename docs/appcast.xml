@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.1.1</title>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>1.1.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 04 Dec 2026 15:30:00 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Updates you won't miss.</strong> From now on, when a new version is out, the popup shows an Update available banner with an Install button, and the gear gets a dot, instead of an update window that could open hidden behind your other apps.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.1.1/NordicConditions.zip"
+        sparkle:edSignature="Jrmy0+MOPZzWXKZtOeukfcvySUUxvTosROfeBVHHebZxrB2tNHWEn4l/tBaeB5XXTb3cEWWlV71yHzOEGwOsDQ=="
+        length="3804467"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.1.0</title>
       <sparkle:version>3</sparkle:version>
       <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
