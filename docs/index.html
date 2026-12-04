@@ -491,7 +491,8 @@
 })();
 
 // Show the newest version from the appcast.
-fetch('appcast.xml').then(r => r.text()).then(t => {
+// no-cache: Pages lets browsers reuse the feed for 10 minutes, which would show the previous version.
+fetch('appcast.xml', { cache: 'no-cache' }).then(r => r.text()).then(t => {
   const v = new DOMParser().parseFromString(t, 'application/xml').getElementsByTagName('sparkle:shortVersionString')[0];
   if (v) document.querySelectorAll('.version').forEach(el => el.textContent = 'Version ' + v.textContent);
 }).catch(() => {});
