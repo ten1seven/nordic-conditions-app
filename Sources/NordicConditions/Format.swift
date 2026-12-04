@@ -19,6 +19,8 @@ enum Prefs {
     static let centers = "centers.v1"
     /// JSON-encoded OpenHistory: each center's open terrain by day.
     static let openHistory = "openHistory.v1"
+    /// Set on a new install until the welcome Add Centers window has been shown.
+    static let showWelcomePicker = "showWelcomePicker"
 }
 
 /// When to re-read the centers' grooming reports. Groomers mostly post in the morning, so the

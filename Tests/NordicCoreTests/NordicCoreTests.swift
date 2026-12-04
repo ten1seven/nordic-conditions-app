@@ -118,6 +118,17 @@ import Testing
     #expect(Centers.custom.map(\.id).sorted() == ["breckenridge", "frisco"])
 }
 
+@Test func starterCentersAreNordicPulseAreas() {
+    // Built like centers picked in Settings: id is the club id, so following/unfollowing matches.
+    for center in Centers.starter {
+        #expect(center.id == center.nordicPulseClubID)
+        #expect(center.reportURL.absoluteString.hasPrefix("https://nordic-pulse.com/ski-areas/"))
+    }
+    #expect(Set(Centers.starter.map(\.id)).count == Centers.starter.count)
+    #expect(Centers.defaultFeaturedID == "US-WA-MethowTrails")
+    #expect(Centers.center(id: "US-NY-MtVanHoevenberg")?.location == "Lake Placid, NY")
+}
+
 @Test func openHistoryComparesWithTheLastEarlierDay() {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "America/Denver")!

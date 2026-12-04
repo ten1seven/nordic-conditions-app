@@ -9,7 +9,7 @@ struct MenuView: View {
     @Environment(\.openURL) private var openURL
     /// In a MenuBarExtra window, dismiss closes the dropdown.
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(Prefs.menubarCenter) private var featuredID = Centers.all[0].id
+    @AppStorage(Prefs.menubarCenter) private var featuredID = Centers.defaultFeaturedID
     @State private var contentHeight: CGFloat = 0
 
     static let width: CGFloat = 380
@@ -90,6 +90,14 @@ struct MenuView: View {
             .keyboardShortcut(",")
             .help("Settings")
             .accessibilityLabel("Settings")
+            Button {
+                dismiss()
+                BugReport.open(store: store, featuredID: featuredID)
+            } label: {
+                Image(systemName: "ladybug").font(.system(size: 13, weight: .medium))
+            }
+            .help("Report a bug")
+            .accessibilityLabel("Report a bug")
             Button("Details") { showDetail(featured.id) }
                 .keyboardShortcut("d")
             Button("Report") { openURL(featured.reportURL) }

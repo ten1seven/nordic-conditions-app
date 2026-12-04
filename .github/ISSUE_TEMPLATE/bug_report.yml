@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report something that isn't working correctly
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tip: the ladybug button at the bottom of the app's menu bar popup opens an issue with your app version and each center's status already filled in.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen?
+    validations:
+      required: false
+  - type: input
+    id: center
+    attributes:
+      label: Which center?
+      description: If the problem is with one center's trails or weather.
+      placeholder: e.g. Methow Trails
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Nordic Conditions version
+      description: Check Settings → Updates in the app.
+      placeholder: e.g. 1.1.0
+    validations:
+      required: false
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: e.g. 15.4
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce this?
+      placeholder: |
+        1. Open the menu bar popup
+        2. Click...
+        3. See error
+    validations:
+      required: false

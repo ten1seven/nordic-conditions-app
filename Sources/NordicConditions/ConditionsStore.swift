@@ -109,7 +109,7 @@ final class ConditionsStore {
         saveHistory()
         if let selected = selectedCenterID, !ids.contains(selected) { selectedCenterID = centers.first?.id }
         let defaults = UserDefaults.standard
-        if !ids.contains(defaults.string(forKey: Prefs.menubarCenter) ?? Centers.all[0].id) {
+        if !ids.contains(defaults.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID) {
             defaults.set(centers[0].id, forKey: Prefs.menubarCenter)
         }
         if let data = try? JSONEncoder().encode(centers) { defaults.set(data, forKey: Prefs.centers) }
@@ -123,7 +123,7 @@ final class ConditionsStore {
            let saved = try? JSONDecoder().decode([Center].self, from: data), !saved.isEmpty {
             return saved
         }
-        return Centers.all.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return Centers.starter.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     /// Snapshots only: show a change without waiting a day for history.

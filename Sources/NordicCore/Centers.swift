@@ -42,8 +42,24 @@ public struct Center: Identifiable, Sendable, Hashable, Codable {
 }
 
 public enum Centers {
-    /// The starting list, before the user picks their own in Settings.
-    public static let all: [Center] = [
+    /// What a new install follows until the user picks their own: well-known centers spread across North
+    /// America. The first is the default menubar center. The app opens Add Centers on first launch.
+    public static let starter: [Center] = [
+        area("US-WA-MethowTrails", "Methow Trails", "Winthrop", "US", "WA", "Methow-Trails", 48.4776041, -120.2587884),
+        area("US-CA-RoyalGorge", "Royal Gorge", "Soda Springs", "US", "CA", "Royal-Gorge", 39.3135354, -120.3887014),
+        area("US-UT-SoldierHollow", "Soldier Hollow", "Midway", "US", "UT", "Soldier-Hollow", 40.4809351, -111.5032569),
+        area("US-CO-CrestedButte", "Crested Butte Nordic", "Crested Butte", "US", "CO", "Crested-Butte", 38.866502, -106.9828493),
+        area("US-WI-Birkie", "American Birkebeiner Trail", "Cable", "US", "WI", "American-Birkebeiner", 46.194212, -91.277665),
+        area("US-NH-Jackson", "Jackson Ski Touring Foundation", "Jackson", "US", "NH", "Jackson-Ski-Touring-Foundation", 44.1485304, -71.1759342),
+        area("US-NY-MtVanHoevenberg", "Mt Van Hoevenberg", "Lake Placid", "US", "NY", "Mt-Van-Hoevenberg", 44.219414, -73.923158),
+        area("AB-CanmoreNordicCentre", "Canmore Nordic Centre", "Canmore", "CA", "AB", "Canmore-Nordic-Centre", 51.0903, -115.3877566),
+    ]
+
+    public static var defaultFeaturedID: String { starter[0].id }
+
+    /// The built-in list before 1.1, and still the home of the custom-source centers. Installs that
+    /// never edited their list get it saved on upgrade, so their centers don't change.
+    public static let colorado: [Center] = [
         Center(
             id: "eldora", name: "Eldora Nordic Center", shortName: "Eldora",
             location: "Nederland, CO",
@@ -102,10 +118,20 @@ public enum Centers {
         ),
     ]
 
+    /// Every built-in center, for lookups and `nordic-check`.
+    public static var all: [Center] { colorado + starter }
+
     public static func center(id: String) -> Center? { all.first { $0.id == id } }
 
     /// Centers with their own scrapers. Always offered in the picker alongside Nordic Pulse's areas.
     public static var custom: [Center] {
-        all.filter(\.isCustom).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        colorado.filter(\.isCustom).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// A Nordic Pulse area, built the same way as one picked in Settings (its id is the club id).
+    private static func area(_ clubID: String, _ name: String, _ city: String, _ country: String, _ region: String,
+                             _ permalink: String, _ lat: Double, _ lon: Double) -> Center {
+        Center(area: NordicPulseDirectory.Area(clubID: clubID, name: name, city: city, countryID: country,
+                                               regionID: region, permalink: permalink, coordinate: Coordinate(lat, lon)))
     }
 }

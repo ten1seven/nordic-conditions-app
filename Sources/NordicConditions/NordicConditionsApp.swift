@@ -9,10 +9,13 @@ struct NordicConditionsApp: App {
     @State private var updater = Updater()
 
     init() {
+        Migration.prepareCenters()
         Migration.run()
         Migration.mergeOldHistory()
         DebugModes.runIfRequested()
-        _store = State(initialValue: ConditionsStore())
+        let store = ConditionsStore()
+        _store = State(initialValue: store)
+        AppDelegate.store = store
     }
 
     var body: some Scene {
@@ -45,12 +48,37 @@ struct NordicConditionsApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    @MainActor static var store: ConditionsStore?
+    private var welcomeWindow: NSWindow?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Menubar-only: no Dock icon. (The bundled .app also sets LSUIElement.)
         NSApp.setActivationPolicy(.accessory)
         // macOS restores the Settings window's last saved size, which overrides SettingsView's ideal height.
         // Forget it at launch so Settings opens as tall as the screen allows.
         UserDefaults.standard.removeObject(forKey: "NSWindow Frame com_apple_SwiftUI_Settings_window")
+        showWelcomeIfNeeded()
+    }
+
+    /// On a new install, open Add Centers so people pick their own centers. A plain NSWindow, since
+    /// SwiftUI's openWindow isn't available this early in a menubar-only app.
+    @MainActor private func showWelcomeIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: Prefs.showWelcomePicker), let store = Self.store else { return }
+        defaults.set(false, forKey: Prefs.showWelcomePicker)
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.title = "Welcome to Nordic Conditions"
+        window.isReleasedWhenClosed = false
+        window.contentViewController = NSHostingController(rootView:
+            CenterPicker(isWelcome: true, onDone: { [weak window] in window?.close() }).environment(store))
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.titlebarAppearsTransparent = true
+        window.setContentSize(NSSize(width: 520, height: 640))
+        window.center()
+        welcomeWindow = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()  // in case macOS declines to activate the app
     }
 }
 
@@ -87,7 +115,7 @@ struct MenuBarLabel: View {
     }()
 
     @Environment(ConditionsStore.self) private var store
-    @AppStorage(Prefs.menubarCenter) private var centerID = Centers.all[0].id
+    @AppStorage(Prefs.menubarCenter) private var centerID = Centers.defaultFeaturedID
     @AppStorage(Prefs.showOpen) private var showOpen = true
     @AppStorage(Prefs.showSnow) private var showSnow = true
     @AppStorage(Prefs.showName) private var showName = false

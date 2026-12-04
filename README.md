@@ -1,15 +1,24 @@
 # Nordic Conditions
 
-A macOS menubar app showing nordic ski conditions. It starts with Colorado centers (Eldora, Frisco, Breckenridge Nordic,
-Snow Mountain Ranch, Devil's Thumb Ranch, Tennessee Pass, Boulder Nordic Club and the Mineral Belt Trail). In
-**Settings → Centers → Add Centers…** you can follow any of Nordic Pulse's ~425 areas, or remove any center.
-Centers marked with a wrench (Breckenridge, Frisco) are custom sources: scrapers written for those centers' own websites.
+A macOS menubar app showing nordic ski conditions. A new install starts with a few well-known centers (Methow Trails,
+Royal Gorge, Soldier Hollow, Crested Butte Nordic, the American Birkebeiner Trail, Jackson Ski Touring Foundation,
+Mt Van Hoevenberg and Canmore Nordic Centre) and opens **Add Centers** so you can pick your own from Nordic Pulse's
+~425 areas; you can change them any time in **Settings → Centers**. Centers marked with a wrench (Breckenridge, Frisco)
+are custom sources: scrapers written for those centers' own websites.
+
+Installs from before 1.1 that never edited their list keep the original Colorado set (`Centers.colorado`).
 
 - **Menubar:** an icon plus stats for one pinned center: % open terrain and snow in the last 24h (center name optional).
 - **Popover:** every followed center at a glance, most km open first. The name at the top picks the menubar center; click a row for details.
 - **Details window:** open terrain, snowfall, forecast, temperature, the latest groomer report, and every trail's status, length and last-groomed time.
 
 Trail reports refresh at 8 AM and 2 PM, weather hourly, and both after waking from sleep and on demand.
+
+## Reporting bugs
+
+The ladybug button at the bottom of the popup opens a new GitHub issue with the app version, macOS version and each
+followed center's data source and last error filled in. There are also bug and feature request forms under
+[Issues](https://github.com/ten1seven/nordic-conditions-app/issues/new/choose).
 
 ## Download
 

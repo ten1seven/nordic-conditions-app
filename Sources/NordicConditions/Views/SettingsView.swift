@@ -5,7 +5,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(ConditionsStore.self) private var store
     @Environment(Updater.self) private var updater
-    @AppStorage(Prefs.menubarCenter) private var centerID = Centers.all[0].id
+    @AppStorage(Prefs.menubarCenter) private var centerID = Centers.defaultFeaturedID
     @AppStorage(Prefs.showName) private var showName = false
     @AppStorage(Prefs.showOpen) private var showOpen = true
     @AppStorage(Prefs.showSnow) private var showSnow = true

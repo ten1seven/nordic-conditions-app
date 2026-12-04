@@ -27,7 +27,7 @@ struct DetailView: View {
 
 private struct Sidebar: View {
     @Environment(ConditionsStore.self) private var store
-    @AppStorage(Prefs.menubarCenter) private var menubarID = Centers.all[0].id
+    @AppStorage(Prefs.menubarCenter) private var menubarID = Centers.defaultFeaturedID
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -129,7 +129,7 @@ private struct CenterDetail: View {
     let center: Center
     let state: CenterState?
     @Environment(ConditionsStore.self) private var store
-    @AppStorage(Prefs.menubarCenter) private var menubarID = Centers.all[0].id
+    @AppStorage(Prefs.menubarCenter) private var menubarID = Centers.defaultFeaturedID
     @Environment(\.openURL) private var openURL
 
     var body: some View {

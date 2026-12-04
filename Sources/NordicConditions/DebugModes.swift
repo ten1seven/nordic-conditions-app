@@ -45,12 +45,12 @@ enum DebugModes {
             WeatherAlertInfo(title: "Winter Storm Warning", severity: .severe, source: "National Weather Service",
                              detailsURL: URL(string: "https://weather.gov"), ends: Date().addingTimeInterval(30 * 3600)),
             WeatherAlertInfo(title: "Wind Advisory", severity: .minor, source: "National Weather Service"),
-        ], for: UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.all[0].id)
+        ], for: UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID)
         }
 
         render(MenuView().environment(store), name: "menu", size: CGSize(width: MenuView.width, height: 0), directory: directory)
         render(MenuBarLabel().environment(store).padding(6).background(Color.black), name: "menubar", size: nil, directory: directory)
-        let featured = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.all[0].id
+        let featured = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID
         for id in Set([featured, "snow-mountain-ranch", "breckenridge"]) where store.center(id: id) != nil {
             store.selectedCenterID = id
             render(DetailView().environment(store), name: "detail-\(id)", size: CGSize(width: 1080, height: 1500), directory: directory)
@@ -62,6 +62,7 @@ enum DebugModes {
             RunLoop.main.run(until: Date().addingTimeInterval(0.25))
         } while store.directory == nil && store.directoryError == nil && Date() < directoryDeadline
         render(CenterPicker().environment(store), name: "picker", size: nil, directory: directory)
+        render(CenterPicker(isWelcome: true).environment(store), name: "picker-welcome", size: nil, directory: directory)
         exit(0)
     }
 
