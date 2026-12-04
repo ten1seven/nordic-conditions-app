@@ -3,6 +3,26 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.1.0</title>
+      <sparkle:version>3</sparkle:version>
+      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 04 Dec 2026 15:00:00 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>A new look for Add Centers and Settings.</strong> Both match the popup now: dark cards, removable chips for the centers you follow, and a live preview of your menu bar in Settings.</li>
+          <li><strong>Report a bug in one click.</strong> The ladybug at the bottom of the popup opens a GitHub issue with your app version and each center's status already filled in.</li>
+          <li><strong>Lighter on weather requests.</strong> Your menu bar center still updates on your schedule; the others update every 3 hours. The refresh button still updates everything.</li>
+          <li><strong>Better first launch for new installs.</strong> New copies start with well-known centers across North America and ask you to pick your own. Your current centers don't change.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.1.0/NordicConditions.zip"
+        sparkle:edSignature="hDJq9QkVmHIEQDfpgB8MTCvMBtpdSJOzwHlWA/gQnZLTdGU7whIiuy8rqxfz8q4nHSAc236/949flXouJAa9Bw=="
+        length="3770218"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.0.1</title>
       <sparkle:version>2</sparkle:version>
       <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
