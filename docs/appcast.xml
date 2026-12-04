@@ -2,5 +2,24 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Nordic Conditions Updates</title>
+    <item>
+      <title>Version 1.0.0</title>
+      <sparkle:version>1</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 04 Dec 2026 13:40:00 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>First release.</strong> Open terrain, grooming and the change since yesterday for every nordic center you follow, right in the menu bar.</li>
+          <li><strong>Apple Weather.</strong> Current conditions, rolling 24-hour snowfall, a five-day forecast and winter storm alerts, refreshed hourly.</li>
+          <li><strong>Any of 425+ areas.</strong> Add centers from Nordic Pulse's directory in Settings.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.0.0/NordicConditions.zip"
+        sparkle:edSignature="nOiQBqPC0nrP6dAtkfEed1tG2hfGSTNDh0qEl1oio5O1t7/yfcl95vqtVwYnAaIv/x3hSDPO50as+MC4/AzZDA=="
+        length="3540993"
+        type="application/octet-stream"/>
+    </item>
   </channel>
 </rss>

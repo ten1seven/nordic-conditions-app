@@ -206,7 +206,8 @@ else
 Next (the /release skill handles these):
   1. Add an <item> to docs/appcast.xml with the version, build, edSignature and length above
   2. git add docs/appcast.xml && git commit -m "Update appcast for vX.Y.Z"
-  3. git push origin main && git tag vX.Y.Z && git push origin vX.Y.Z
+  3. git tag vX.Y.Z && git push origin vX.Y.Z
   4. gh release create vX.Y.Z build/NordicConditions.zip --title "vX.Y.Z" --notes "..." --verify-tag
+  5. git push origin main   (after the release exists, so the appcast never points at a missing zip)
 NEXT
 fi
