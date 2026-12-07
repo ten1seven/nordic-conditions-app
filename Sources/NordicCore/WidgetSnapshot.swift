@@ -6,6 +6,10 @@ public struct WidgetSnapshot: Codable, Sendable {
     /// Team-ID-prefixed so it needs no registration or provisioning profile on macOS.
     public static let appGroup = "7G49Y875S8.com.jeremyfields.NordicConditions"
     public static let widgetKind = "NordicConditionsWidget"
+    /// While it runs, the app rewrites the snapshot at least this often, even when nothing changed.
+    public static let heartbeat: TimeInterval = 3600
+    /// Older than this, the app has most likely been quit (or the Mac was asleep) and the widget says so.
+    public static let staleAfter: TimeInterval = 3 * 3600
 
     public var updatedAt: Date
     /// The menubar center, shown by the small and medium widgets.
@@ -19,6 +23,9 @@ public struct WidgetSnapshot: Codable, Sendable {
     }
 
     public var featured: Entry? { centers.first { $0.id == featuredID } ?? centers.first }
+
+    public var staleDate: Date { updatedAt.addingTimeInterval(Self.staleAfter) }
+    public func isStale(at date: Date) -> Bool { date >= staleDate }
 
     public struct Entry: Codable, Sendable, Identifiable {
         public var id: String

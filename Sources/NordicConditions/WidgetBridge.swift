@@ -13,17 +13,21 @@ enum WidgetBridge {
     }()
 
     private static var lastWritten: Data?
+    private static var lastWriteDate = Date.distantPast
 
+    /// Called after every refresh and on the app's minute tick. Writes when the data changed, and at least
+    /// every `WidgetSnapshot.heartbeat` otherwise, so `updatedAt` tells the widget the app is still running.
     static func publish(_ store: ConditionsStore) {
         guard isAvailable else { return }
         let featuredID = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID
         let entries = store.centers.map { entry(for: $0, state: store.states[$0.id]) }
-        // Skip unchanged data so WidgetKit's reload budget goes on real changes.
+        // Skip unchanged data so WidgetKit's reload budget goes on real changes and the heartbeat.
         let fingerprint = try? JSONEncoder().encode(Fingerprint(featuredID: featuredID, centers: entries))
-        guard fingerprint != lastWritten else { return }
+        guard fingerprint != lastWritten || lastWriteDate < .now.addingTimeInterval(-WidgetSnapshot.heartbeat) else { return }
         do {
             try WidgetSnapshot(updatedAt: .now, featuredID: featuredID, centers: entries).save()
             lastWritten = fingerprint
+            lastWriteDate = .now
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetSnapshot.widgetKind)
         } catch {
             NSLog("Nordic Conditions: couldn't write widget snapshot: \(error.localizedDescription)")

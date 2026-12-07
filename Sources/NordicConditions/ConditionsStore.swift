@@ -83,6 +83,8 @@ final class ConditionsStore {
             await refreshGrooming()
         }
         await refreshWeather(dueOnly: true)
+        // The widget's heartbeat, so it can tell when the app has stopped updating it.
+        publishWidget()
     }
 
     /// Weather for centers other than the menubar one refreshes at most this often. Every copy of the app

@@ -32,9 +32,14 @@ struct Provider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        // The app reloads the widget whenever it writes new data; this is only a fallback.
-        let entry = Entry(date: .now, snapshot: WidgetSnapshot.load())
-        completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(30 * 60))))
+        // The app reloads the widget whenever it writes, at least hourly while it runs. If those writes stop
+        // (the app was quit), the second entry switches the widget to its out-of-date look.
+        let snapshot = WidgetSnapshot.load()
+        var entries = [Entry(date: .now, snapshot: snapshot)]
+        if let snapshot, !snapshot.isStale(at: .now) {
+            entries.append(Entry(date: snapshot.staleDate, snapshot: snapshot))
+        }
+        completion(Timeline(entries: entries, policy: .never))
     }
 }
 
@@ -80,10 +85,11 @@ struct ConditionsWidgetView: View {
 
     @ViewBuilder private var content: some View {
         if let snapshot = entry.snapshot, let featured = snapshot.featured {
+            let staleSince = snapshot.isStale(at: entry.date) ? snapshot.updatedAt : nil
             switch family {
-            case .systemMedium: MediumView(center: featured)
-            case .systemLarge: LargeView(snapshot: snapshot)
-            default: SmallView(center: featured)
+            case .systemMedium: MediumView(center: featured, staleSince: staleSince, now: entry.date)
+            case .systemLarge: LargeView(snapshot: snapshot, staleSince: staleSince, now: entry.date)
+            default: SmallView(center: featured, staleSince: staleSince, now: entry.date)
             }
         } else {
             EmptyStateView()
@@ -170,20 +176,63 @@ struct Header: View {
     }
 }
 
+/// Says the numbers are old: the app hasn't written for a few hours, most likely because it was quit.
+struct StaleNote: View {
+    let since: Date
+    let now: Date
+    var long = false
+
+    private var when: String {
+        Calendar.current.isDate(since, inSameDayAs: now)
+            ? since.formatted(date: .omitted, time: .shortened)
+            : since.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "clock.badge.exclamationmark")
+            Text(long ? "Last updated \(when)" : "As of \(when)")
+        }
+        .font(.system(size: 10, weight: .medium))
+        .foregroundStyle(Palette.warning)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Out of date. Last updated \(when). Open Nordic Conditions to update.")
+    }
+}
+
+/// Dims the numbers while they're out of date.
+private struct StaleDimming: ViewModifier {
+    let stale: Bool
+    func body(content: Content) -> some View { content.opacity(stale ? 0.5 : 1) }
+}
+
+extension View {
+    func dimmed(_ stale: Bool) -> some View { modifier(StaleDimming(stale: stale)) }
+}
+
 struct OpenFigure: View {
     let center: WidgetSnapshot.Entry
+    var staleSince: Date? = nil
+    var now: Date = .now
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            CapsLabel(text: center.isOpen ? "Open terrain" : (center.failed ? "Couldn't load" : "Closed"))
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(center.openText)
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                ChangeText(change: center.change)
+            Group {
+                CapsLabel(text: center.isOpen ? "Open terrain" : (center.failed ? "Couldn't load" : "Closed"))
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(center.openText)
+                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                    ChangeText(change: center.change)
+                }
+                OpenBar(fraction: center.percentOpen)
             }
-            OpenBar(fraction: center.percentOpen)
-            if let km = center.kmText {
+            .dimmed(staleSince != nil)
+            if let staleSince {
+                StaleNote(since: staleSince, now: now)
+            } else if let km = center.kmText {
                 Text(km)
                     .font(.system(size: 10))
                     .foregroundStyle(Palette.tertiary)
@@ -235,35 +284,46 @@ struct WeatherMark: View {
 
 struct SmallView: View {
     let center: WidgetSnapshot.Entry
+    var staleSince: Date? = nil
+    var now: Date = .now
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Header(center: center)
             Spacer(minLength: 6)
-            OpenFigure(center: center)
+            OpenFigure(center: center, staleSince: staleSince, now: now)
             Spacer(minLength: 6)
-            SnowAndTemp(center: center)
+            SnowAndTemp(center: center).dimmed(staleSince != nil)
         }
     }
 }
 
 struct MediumView: View {
     let center: WidgetSnapshot.Entry
+    var staleSince: Date? = nil
+    var now: Date = .now
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Header(center: center)
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
-                    OpenFigure(center: center)
+                    OpenFigure(center: center).dimmed(staleSince != nil)
                     Spacer(minLength: 4)
-                    Text(center.status)
-                        .font(.system(size: 10))
-                        .foregroundStyle(Palette.secondary)
-                        .lineLimit(1)
+                    if let staleSince {
+                        StaleNote(since: staleSince, now: now, long: true)
+                    } else {
+                        Text(center.status)
+                            .font(.system(size: 10))
+                            .foregroundStyle(Palette.secondary)
+                            .lineLimit(1)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: 6) {
-                    SnowAndTemp(center: center)
-                    ForecastRow(days: Array(center.days.prefix(4)))
+                    Group {
+                        SnowAndTemp(center: center)
+                        ForecastRow(days: Array(center.days.prefix(4)))
+                    }
+                    .dimmed(staleSince != nil)
                     Spacer(minLength: 0)
                     WeatherMark(show: center.weatherIsWeatherKit)
                 }
@@ -313,6 +373,8 @@ struct ForecastRow: View {
 
 struct LargeView: View {
     let snapshot: WidgetSnapshot
+    var staleSince: Date? = nil
+    var now: Date = .now
     private static let maxRows = 7
 
     var body: some View {
@@ -325,9 +387,13 @@ struct LargeView: View {
                 Text("Nordic Conditions")
                     .font(.system(size: 13, weight: .semibold))
                 Spacer()
-                Text(snapshot.updatedAt, style: .time)
-                    .font(.system(size: 10))
-                    .foregroundStyle(Palette.tertiary)
+                if let staleSince {
+                    StaleNote(since: staleSince, now: now, long: true)
+                } else {
+                    Text(snapshot.updatedAt, style: .time)
+                        .font(.system(size: 10))
+                        .foregroundStyle(Palette.tertiary)
+                }
             }
             .padding(.bottom, 8)
             HStack {
@@ -341,6 +407,7 @@ struct LargeView: View {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, center in
                 if index > 0 { Rectangle().fill(Palette.hairline).frame(height: 1) }
                 LargeRow(center: center, pinned: center.id == snapshot.featuredID)
+                    .dimmed(staleSince != nil)
                     .frame(maxHeight: .infinity)
             }
             if snapshot.centers.count > rows.count {
