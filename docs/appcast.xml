@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.2.0</title>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Mon, 07 Dec 2026 09:40:00 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Desktop widgets.</strong> Keep your home trails on the desktop: the small widget shows open terrain, the change since yesterday and fresh snow; medium adds the forecast; large lists every center you follow. Right-click the desktop, choose Edit Widgets, and search for Nordic.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.2.0/NordicConditions.zip"
+        sparkle:edSignature="U4MdMC6Y/xJ5NUzDIqtn8QzbeJ4anLRvZActcztuK/dd5acV2a7AKOvsx/rlAUnnylX9epg8E3v2umoleSgzBA=="
+        length="4625081"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.1.1</title>
       <sparkle:version>4</sparkle:version>
       <sparkle:shortVersionString>1.1.1</sparkle:shortVersionString>

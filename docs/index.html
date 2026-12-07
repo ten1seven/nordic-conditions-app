@@ -200,6 +200,16 @@
   .window .bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
   .window .bar i:nth-child(2) { background: #febc2e; }
   .window .bar i:nth-child(3) { background: #28c840; }
+  /* desktop widgets */
+  .widgets { margin-top: 90px; }
+  .widgets h3 { font: 700 clamp(26px, 3.4vw, 36px)/1.1 var(--round); margin: 6px 0 12px; letter-spacing: -.01em; }
+  .widgets p { color: var(--muted); font-size: 16.5px; margin: 0 0 12px; }
+  .widgets .how { color: var(--faint); font-size: 14px; }
+  .widget-shots { display: flex; gap: 18px; align-items: flex-start; justify-content: center; }
+  .widget-shots img { height: auto; filter: drop-shadow(0 30px 50px rgba(0,0,0,.7)); }
+  .widget-shots .s { width: 31.8%; }
+  .widget-shots .m { width: 68.2%; }
+  .widgets figcaption { color: var(--faint); font-size: 12.5px; text-align: center; margin-top: 10px; }
   .window img { -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
 
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
@@ -379,6 +389,24 @@
     <div class="bar"><i></i><i></i><i></i></div>
     <img src="img/details.jpg" width="1800" height="1433" loading="lazy"
          alt="The details window for Breckenridge Nordic Center: open terrain, the center's status note, snow and temperature, a five-day forecast and each trail's status">
+  </div>
+
+  <div class="split widgets reveal">
+    <div>
+      <p class="kicker">New in 1.2</p>
+      <h3>On your desktop, too.</h3>
+      <p>Add a widget for your home trails: open terrain and fresh snow in the small size, the forecast in medium, and every center you follow in large.</p>
+      <p class="how">Right-click the desktop, choose Edit Widgets, and search for Nordic.</p>
+    </div>
+    <figure style="margin:0">
+      <div class="widget-shots">
+        <img class="s" src="img/widget-small.png" width="510" height="510" loading="lazy"
+             alt="Small widget: Snow Mountain Ranch, 64% open terrain, up 8 km, 3 inches of new snow, 24 degrees, with an amber weather alert">
+        <img class="m" src="img/widget-medium.png" width="1092" height="510" loading="lazy"
+             alt="Medium widget: Snow Mountain Ranch, 64% open, groomed this morning, and a four-day forecast with snow on Monday and Thursday">
+      </div>
+      <figcaption>Sample data</figcaption>
+    </figure>
   </div>
 </section>
 
