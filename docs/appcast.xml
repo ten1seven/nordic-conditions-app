@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.2.1</title>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Mon, 07 Dec 2026 09:30:00 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>The widget tells you when it's out of date.</strong> The widget shows what the menu bar app last loaded. If the app has been quit or your Mac was asleep for a few hours, the numbers dim and an amber note says when they're from, so yesterday's snow never passes for today's.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.2.1/NordicConditions.zip"
+        sparkle:edSignature="LpSHUDxTME2v4tsDn7lVdnPhtQVIgb16TXuL6YdYtRdGDeb8wftH36LpeD/70AGTnDOC+hTZrkLyIjeaZ63SBw=="
+        length="4659384"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.2.0</title>
       <sparkle:version>5</sparkle:version>
       <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
