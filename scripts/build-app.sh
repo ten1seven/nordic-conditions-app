@@ -11,6 +11,7 @@ LINK_SDK=(-Xlinker -platform_version -Xlinker macos -Xlinker 15.0 -Xlinker "$SDK
 # Universal, so it runs on Intel Macs too.
 ARCHS=(--arch arm64 --arch x86_64)
 swift build -c release --product NordicConditions "${ARCHS[@]}" "${LINK_SDK[@]}"
+swift build -c release --product NordicWidget "${ARCHS[@]}" "${LINK_SDK[@]}"
 BIN="$(swift build -c release "${ARCHS[@]}" --show-bin-path "${LINK_SDK[@]}")"
 
 APP="build/Nordic Conditions.app"
@@ -40,6 +41,35 @@ if [[ -f "$PROFILE" ]]; then
     fi
     cp "$PROFILE" "$APP/Contents/embedded.provisionprofile"
 
+    # The desktop widget: a sandboxed WidgetKit extension that reads what the app writes to their shared,
+    # Team-ID-prefixed App Group (macOS needs no profile for those). Only in signed builds, since an
+    # ad-hoc app can't hold the App Group entitlement.
+    GROUP="$TEAM.$BUNDLE_ID"
+    if ! grep -q "appGroup = \"$GROUP\"" Sources/NordicCore/WidgetSnapshot.swift; then
+        echo "error: WidgetSnapshot.appGroup in Sources/NordicCore/WidgetSnapshot.swift must be \"$GROUP\"" >&2
+        exit 1
+    fi
+    APPEX="$APP/Contents/PlugIns/NordicWidget.appex"
+    mkdir -p "$APPEX/Contents/MacOS"
+    cp "$BIN/NordicWidget" "$APPEX/Contents/MacOS/NordicWidget"
+    cp Resources/Widget-Info.plist "$APPEX/Contents/Info.plist"
+    for key in CFBundleShortVersionString CFBundleVersion; do
+        /usr/libexec/PlistBuddy -c "Set :$key $(/usr/libexec/PlistBuddy -c "Print :$key" Resources/Info.plist)" "$APPEX/Contents/Info.plist"
+    done
+    WIDGET_ENTITLEMENTS="$(mktemp).plist"
+    cat > "$WIDGET_ENTITLEMENTS" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <key>com.apple.security.application-groups</key>
+    <array><string>$GROUP</string></array>
+</dict>
+</plist>
+PLIST
+
     ENTITLEMENTS="$(mktemp).plist"
     cat > "$ENTITLEMENTS" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -52,6 +82,8 @@ if [[ -f "$PROFILE" ]]; then
     <string>$TEAM</string>
     <key>com.apple.developer.weatherkit</key>
     <true/>
+    <key>com.apple.security.application-groups</key>
+    <array><string>$GROUP</string></array>
 </dict>
 </plist>
 PLIST
@@ -69,9 +101,10 @@ PLIST
     "${SIGN[@]}" "$SPARKLE/Autoupdate"
     "${SIGN[@]}" "$SPARKLE/Updater.app"
     "${SIGN[@]}" "$APP/Contents/Frameworks/Sparkle.framework"
+    "${SIGN[@]}" --entitlements "$WIDGET_ENTITLEMENTS" "$APPEX"
     "${SIGN[@]}" --entitlements "$ENTITLEMENTS" "$APP"
-    rm -f "$ENTITLEMENTS"
-    echo "Signed with Developer ID and WeatherKit"
+    rm -f "$ENTITLEMENTS" "$WIDGET_ENTITLEMENTS"
+    echo "Signed with Developer ID, WeatherKit and the desktop widget"
 else
     codesign --force --deep --sign - "$APP"
     echo "warning: no $PROFILE, so signed ad-hoc without WeatherKit (weather falls back to Open-Meteo / NWS)"

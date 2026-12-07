@@ -40,12 +40,22 @@ final class ConditionsStore {
 
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private var defaultsObserver: NSObjectProtocol?
+    /// Snapshot stores (debug renders) leave the desktop widget alone.
+    @ObservationIgnored private let publishesWidget: Bool
 
     init(startTimer: Bool = true) {
+        publishesWidget = startTimer
         centers = Self.loadCenters()
         selectedCenterID = centers.first?.id
         directory = Self.loadCachedDirectory()
         if startTimer {
+            // Picking a different menubar center changes what the small and medium widgets show.
+            defaultsObserver = NotificationCenter.default.addObserver(
+                forName: UserDefaults.didChangeNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.publishWidget() }
+            }
             // One tick a minute checks both schedules, so changes in Settings apply without restarting anything.
             timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
                 Task { await self?.refreshIfDue() }
@@ -125,6 +135,7 @@ final class ConditionsStore {
             defaults.set(centers[0].id, forKey: Prefs.menubarCenter)
         }
         if let data = try? JSONEncoder().encode(centers) { defaults.set(data, forKey: Prefs.centers) }
+        publishWidget()
     }
 
     /// Two centers are the same if they read the same source (ids of the original centers predate club ids).
@@ -141,6 +152,10 @@ final class ConditionsStore {
     /// Snapshots only: show a change without waiting a day for history.
     func setChangeForSnapshot(_ change: OpenChange, for id: String) { states[id]?.change = change }
     func setAlertsForSnapshot(_ alerts: [WeatherAlertInfo], for id: String) { states[id]?.conditions?.weather?.alerts = alerts }
+
+    private func publishWidget() {
+        if publishesWidget { WidgetBridge.publish(self) }
+    }
 
     private func saveHistory() {
         if let data = try? JSONEncoder().encode(history) { UserDefaults.standard.set(data, forKey: Prefs.openHistory) }
@@ -189,6 +204,7 @@ final class ConditionsStore {
     func refresh(only list: [Center]) async {
         await fetchReports(list)
         await fetchWeather(list)
+        publishWidget()
     }
 
     func refreshGrooming() async {
@@ -197,6 +213,7 @@ final class ConditionsStore {
         defer { isRefreshing = false }
         await fetchReports(centers)
         lastGroomingRefresh = .now
+        publishWidget()
     }
 
     /// Weather for every center, or with `dueOnly` just the ones whose schedule has come round.
@@ -208,6 +225,7 @@ final class ConditionsStore {
         defer { isRefreshingWeather = false }
         await fetchWeather(list)
         lastWeatherRefresh = .now
+        publishWidget()
         if weatherAttribution == nil,
            states.values.contains(where: { $0.conditions?.weather?.isWeatherKit == true }) {
             weatherAttribution = try? await WeatherKitSource.attribution()

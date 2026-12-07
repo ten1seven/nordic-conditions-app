@@ -11,6 +11,7 @@ Installs from before 1.1 that never edited their list keep the original Colorado
 - **Menubar:** an icon plus stats for one pinned center: % open terrain and snow in the last 24h (center name optional).
 - **Popover:** every followed center at a glance, most km open first. The name at the top picks the menubar center; click a row for details.
 - **Details window:** open terrain, snowfall, forecast, temperature, the latest groomer report, and every trail's status, length and last-groomed time.
+- **Desktop widget:** small and medium show the menubar center (medium adds the forecast); large lists every center. Right-click the desktop → **Edit Widgets** → search "Nordic".
 
 Trail reports refresh at 8 AM and 2 PM, weather hourly, and both after waking from sleep and on demand.
 
@@ -77,6 +78,14 @@ WeatherKit is a restricted entitlement, so `scripts/build-app.sh` only enables i
 script then signs with the matching Developer ID Application certificate. Without the profile it signs ad-hoc and
 the app uses the fallbacks. Apple requires its Weather mark and a link to its data sources next to WeatherKit data;
 the forecast sections show both.
+
+## Desktop widget
+
+`Sources/NordicWidget` is a WidgetKit extension built by SwiftPM like the app; `scripts/build-app.sh` packages it as
+`Contents/PlugIns/NordicWidget.appex` (Info.plist from `Resources/Widget-Info.plist`) and signs it sandboxed. It does
+no networking: after each refresh the app writes a formatted `WidgetSnapshot` (`Sources/NordicCore/WidgetSnapshot.swift`)
+to the App Group `7G49Y875S8.com.jeremyfields.NordicConditions` and asks WidgetKit to reload. A Team-ID-prefixed group
+needs no provisioning profile on macOS, but it does need a signed build, so ad-hoc builds leave the widget out.
 
 The bundle id was `local.nordic-conditions` before WeatherKit; settings are copied over once on first launch.
 

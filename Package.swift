@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .executable(name: "NordicConditions", targets: ["NordicConditions"]),
         .executable(name: "nordic-check", targets: ["nordic-check"]),
+        .executable(name: "NordicWidget", targets: ["NordicWidget"]),
     ],
     dependencies: [
         // Auto-updates, as in the other menubar apps.
@@ -28,6 +29,13 @@ let package = Package(
             name: "nordic-check",
             dependencies: ["NordicCore"],
             swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        // The desktop widget. scripts/build-app.sh packages it as Contents/PlugIns/NordicWidget.appex.
+        .executableTarget(
+            name: "NordicWidget",
+            dependencies: ["NordicCore"],
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-application-extension"])],
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-application_extension"])]
         ),
         .testTarget(name: "NordicCoreTests", dependencies: ["NordicCore"]),
     ]

@@ -137,8 +137,8 @@ readonly BUILD_NUM="$(current_build)"
 # ---------------------------------------------------------- build & sign
 step "Build (universal) and sign"
 run build scripts/build-app.sh
-grep -q "Signed with Developer ID and WeatherKit" "${LOG_DIR}/build.log" \
-  || die "The build wasn't signed with Developer ID and WeatherKit. See ${LOG_DIR}/build.log"
+grep -q "Signed with Developer ID, WeatherKit and the desktop widget" "${LOG_DIR}/build.log" \
+  || die "The build wasn't signed with Developer ID, WeatherKit and the widget. See ${LOG_DIR}/build.log"
 run codesign-verify codesign --verify --deep --strict --verbose=2 "$APP"
 ok "Signed and verified"
 
