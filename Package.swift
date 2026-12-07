@@ -35,7 +35,9 @@ let package = Package(
             name: "NordicWidget",
             dependencies: ["NordicCore"],
             swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-application-extension"])],
-            linkerSettings: [.unsafeFlags(["-Xlinker", "-application_extension"])]
+            // Start at the system's extension entry point, as Xcode links widget extensions; starting at our own
+            // main crashes in ExtensionFoundation when chronod launches the extension.
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-application_extension", "-Xlinker", "-e", "-Xlinker", "_NSExtensionMain"])]
         ),
         .testTarget(name: "NordicCoreTests", dependencies: ["NordicCore"]),
     ]
