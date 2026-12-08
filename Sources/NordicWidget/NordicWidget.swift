@@ -9,11 +9,11 @@ struct NordicWidgets: WidgetBundle {
 
 struct ConditionsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: WidgetSnapshot.widgetKind, provider: Provider()) { entry in
+        AppIntentConfiguration(kind: WidgetSnapshot.widgetKind, intent: SelectCenterIntent.self, provider: Provider()) { entry in
             ConditionsWidgetView(entry: entry)
         }
         .configurationDisplayName("Nordic Conditions")
-        .description("Open terrain, new snow, and the forecast. Small and medium show your menu bar center; large shows them all.")
+        .description("Open terrain, new snow, and the forecast. Edit the widget to pick its center; large lists them all.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -23,23 +23,35 @@ struct Entry: TimelineEntry {
     var snapshot: WidgetSnapshot?
 }
 
-struct Provider: TimelineProvider {
+struct Provider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date: .now, snapshot: .sample) }
 
-    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+    func snapshot(for configuration: SelectCenterIntent, in context: Context) async -> Entry {
         // The gallery shows real data when there is some, the sample otherwise.
-        completion(Entry(date: .now, snapshot: WidgetSnapshot.load() ?? (context.isPreview ? .sample : nil)))
+        let snapshot = WidgetSnapshot.load() ?? (context.isPreview ? .sample : nil)
+        return Entry(date: .now, snapshot: snapshot?.featuring(configuration.center?.id))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+    func timeline(for configuration: SelectCenterIntent, in context: Context) async -> Timeline<Entry> {
         // The app reloads the widget whenever it writes, at least hourly while it runs. If those writes stop
         // (the app was quit), the second entry switches the widget to its out-of-date look.
-        let snapshot = WidgetSnapshot.load()
+        let snapshot = WidgetSnapshot.load()?.featuring(configuration.center?.id)
         var entries = [Entry(date: .now, snapshot: snapshot)]
         if let snapshot, !snapshot.isStale(at: .now) {
             entries.append(Entry(date: snapshot.staleDate, snapshot: snapshot))
         }
-        completion(Timeline(entries: entries, policy: .never))
+        return Timeline(entries: entries, policy: .never)
+    }
+}
+
+extension WidgetSnapshot {
+    /// The snapshot with the widget's chosen center featured. A center the app no longer follows, or no choice,
+    /// keeps the app's menu bar center.
+    func featuring(_ id: String?) -> WidgetSnapshot {
+        guard let id, centers.contains(where: { $0.id == id }) else { return self }
+        var copy = self
+        copy.featuredID = id
+        return copy
     }
 }
 

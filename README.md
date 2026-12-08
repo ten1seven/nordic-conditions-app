@@ -11,7 +11,7 @@ Installs from before 1.1 that never edited their list keep the original Colorado
 - **Menubar:** an icon plus stats for one pinned center: % open terrain and snow in the last 24h (center name optional).
 - **Popover:** every followed center at a glance, most km open first. The name at the top picks the menubar center; click a row for details.
 - **Details window:** open terrain, snowfall, forecast, temperature, the latest groomer report, and every trail's status, length and last-groomed time.
-- **Desktop widget:** small and medium show the menubar center (medium adds the forecast); large lists every center. Right-click the desktop → **Edit Widgets** → search "Nordic".
+- **Desktop widget:** small and medium show one center (medium adds the forecast); large lists every center. Right-click the desktop → **Edit Widgets** → search "Nordic". Right-click a placed widget → **Edit "Nordic Conditions"** to pick its center; left empty, it follows the menubar center.
 
 Trail reports refresh at 8 AM and 2 PM, weather hourly, and both after waking from sleep and on demand.
 
@@ -86,6 +86,11 @@ the forecast sections show both.
 no networking: after each refresh the app writes a formatted `WidgetSnapshot` (`Sources/NordicCore/WidgetSnapshot.swift`)
 to the App Group `7G49Y875S8.com.jeremyfields.NordicConditions` and asks WidgetKit to reload. A Team-ID-prefixed group
 needs no provisioning profile on macOS, but it does need a signed build, so ad-hoc builds leave the widget out.
+
+Each widget's center is an App Intents setting (`Sources/NordicWidget/CenterIntent.swift`). WidgetKit only offers
+it if the appex carries the `Metadata.appintents` bundle Xcode generates; SwiftPM doesn't, so
+`scripts/widget-intents-metadata.sh` makes it with Xcode's `appintentsmetadataprocessor`. That needs Xcode
+installed, not just the Command Line Tools.
 
 The bundle id was `local.nordic-conditions` before WeatherKit; settings are copied over once on first launch.
 

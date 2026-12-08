@@ -53,6 +53,8 @@ if [[ -f "$PROFILE" ]]; then
     mkdir -p "$APPEX/Contents/MacOS"
     cp "$BIN/NordicWidget" "$APPEX/Contents/MacOS/NordicWidget"
     cp Resources/Widget-Info.plist "$APPEX/Contents/Info.plist"
+    # Its center picker needs the App Intents metadata Xcode would generate.
+    scripts/widget-intents-metadata.sh "$BIN" "$BIN/NordicWidget" "$APPEX/Contents/Resources" >/dev/null
     for key in CFBundleShortVersionString CFBundleVersion; do
         /usr/libexec/PlistBuddy -c "Set :$key $(/usr/libexec/PlistBuddy -c "Print :$key" Resources/Info.plist)" "$APPEX/Contents/Info.plist"
     done
