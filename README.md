@@ -92,6 +92,10 @@ it if the appex carries the `Metadata.appintents` bundle Xcode generates; SwiftP
 `scripts/widget-intents-metadata.sh` makes it with Xcode's `appintentsmetadataprocessor`. That needs Xcode
 installed, not just the Command Line Tools.
 
+macOS caches each widget's description (its name, sizes and settings) per build number. When testing a change to
+those, install with a build number it hasn't seen, e.g. set `CFBundleVersion` to `6.1` in `Resources/Info.plist`
+for the test build and revert it afterwards; otherwise the old description sticks.
+
 The bundle id was `local.nordic-conditions` before WeatherKit; settings are copied over once on first launch.
 
 ## Releases and updates
