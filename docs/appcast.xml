@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.3.1</title>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.3.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 10 Dec 2026 13:43:26 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Works with Notchbar.</strong> If you use Notchbar to see menu bar items hidden behind the notch, it now shows your menu bar center's trails open, new snow and temperature. Nothing changes if you don't have Notchbar.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.3.1/NordicConditions.zip"
+        sparkle:edSignature="zMq1QcH7Ou7DHt18ZweuFGiH6+3TK8DV1LDS/wcs8dk4JMx54D+AmS3uet8TtzxbfuM1e3PvF2ffSK/iAI+UAw=="
+        length="4710406"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.3.0</title>
       <sparkle:version>7</sparkle:version>
       <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
