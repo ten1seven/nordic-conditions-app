@@ -156,7 +156,9 @@ final class ConditionsStore {
     func setAlertsForSnapshot(_ alerts: [WeatherAlertInfo], for id: String) { states[id]?.conditions?.weather?.alerts = alerts }
 
     private func publishWidget() {
-        if publishesWidget { WidgetBridge.publish(self) }
+        guard publishesWidget else { return }
+        WidgetBridge.publish(self)
+        NotchbarBridge.publish(self)
     }
 
     private func saveHistory() {

@@ -61,6 +61,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showWelcomeIfNeeded()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        NotchbarBridge.remove()
+    }
+
     /// On a new install, open Add Centers so people pick their own centers. A plain NSWindow, since
     /// SwiftUI's openWindow isn't available this early in a menubar-only app.
     @MainActor private func showWelcomeIfNeeded() {
