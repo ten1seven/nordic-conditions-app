@@ -16,6 +16,17 @@
 	<string>Nordic Conditions</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.jeremyfields.NordicConditions</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>nordicconditions</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>1.3.1</string>
 	<key>CFBundleVersion</key>

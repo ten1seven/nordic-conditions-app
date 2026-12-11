@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import NordicCore
 
 /// Publishes the menubar center's conditions to Notchbar, a separate app that shows menubar items hidden
@@ -17,7 +17,39 @@ enum NotchbarBridge {
         var title = "Nordic Conditions"
         var text: String
         var detail: String
+        /// Opened when the Notchbar row is clicked; handled by `MenuBarLabel`.
+        var action = "nordicconditions://open"
         var ttl: TimeInterval
+        /// 0...1, drawn as a bar on the Notchbar card: the share of trails open.
+        var progress: Double?
+        var tint = "cyan"
+        /// The menubar glyph, which Notchbar draws in place of the app icon.
+        var symbol = GaugeStyle.glyph
+        /// Something worth interrupting for. Notchbar opens by itself to show each `id` once.
+        var alert: Alert?
+
+        struct Alert: Encodable {
+            var id: String
+            var text: String
+            var detail: String?
+            var actions: [Button] = [.init(title: "Got it")]
+
+            struct Button: Encodable {
+                var title: String
+                /// Absent on a button that only closes the moment.
+                var url: String?
+            }
+        }
+    }
+
+    private static var lastAlert: Payload.Alert?
+    private static var lastGroomed: (center: String, date: Date)?
+
+    /// Whether Notchbar is still installed. Its folder outlives it, so the folder alone would keep
+    /// this app writing files for nobody after Notchbar has been removed.
+    private static var notchbarInstalled: Bool {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.jeremyfields.Notchbar") else { return false }
+        return !app.path.contains("/.Trash/")
     }
 
     /// Notchbar's folder, or nil when Notchbar isn't installed. We never create it: without Notchbar this
@@ -26,7 +58,7 @@ enum NotchbarBridge {
         let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appending(path: "Notchbar/items", directoryHint: .isDirectory)
         var isDirectory: ObjCBool = false
-        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && isDirectory.boolValue ? url : nil
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && isDirectory.boolValue && notchbarInstalled ? url : nil
     }
 
     /// Called after every refresh and on the app's minute tick. Writes when the data changed, and often
@@ -48,8 +80,19 @@ enum NotchbarBridge {
                 detail.append("\(Fmt.km(open).replacingOccurrences(of: " km", with: "")) of \(Fmt.km(total))")
             }
         }
-        let payload = Payload(bundleId: Bundle.main.bundleIdentifier, text: text,
-                              detail: detail.joined(separator: " · "), ttl: ttl)
+        var payload = Payload(bundleId: Bundle.main.bundleIdentifier, text: text,
+                              detail: detail.joined(separator: " · "), ttl: ttl,
+                              progress: state?.conditions?.percentOpen.map { min(max($0, 0), 1) })
+        // Fresh grooming at the menubar center: a newer groom time than the last one seen, from today.
+        // Nothing is raised on the first reading, or when the menubar center changes.
+        if let groomed = state?.conditions?.lastGroomed {
+            if let last = lastGroomed, last.center == center.id, groomed > last.date, Calendar.current.isDateInToday(groomed) {
+                lastAlert = .init(id: "groomed-\(center.id)-\(Int(groomed.timeIntervalSince1970))",
+                                  text: "Fresh grooming at \(center.shortName)", detail: detail.dropFirst().joined(separator: " · "))
+            }
+            lastGroomed = (center.id, groomed)
+        }
+        payload.alert = lastAlert
         guard let data = try? JSONEncoder().encode(payload) else { return }
         guard data != lastWritten || lastWriteDate < .now.addingTimeInterval(-ttl / 3) else { return }
         do {

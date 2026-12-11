@@ -29,6 +29,22 @@ struct NordicConditionsApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Window("Nordic Conditions", id: MenuPopup.windowID) {
+            MenuPopup()
+                .environment(store)
+                .environment(updater)
+        }
+        .windowStyle(.plain)
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+        // Top centre of the display, just under the menu bar: where the dropdown would hang beside a notch.
+        .defaultWindowPlacement { content, context in
+            let size = content.sizeThatFits(.unspecified)
+            let visible = context.defaultDisplay.visibleRect
+            return WindowPlacement(CGPoint(x: visible.midX - size.width / 2, y: visible.minY + 6))
+        }
+
         Window("Nordic Conditions", id: DetailView.windowID) {
             DetailView()
                 .environment(store)
@@ -120,6 +136,7 @@ struct MenuBarLabel: View {
     }()
 
     @Environment(ConditionsStore.self) private var store
+    @Environment(\.openWindow) private var openWindow
     @AppStorage(Prefs.menubarCenter) private var centerID = Centers.defaultFeaturedID
     @AppStorage(Prefs.showOpen) private var showOpen = true
     @AppStorage(Prefs.showSnow) private var showSnow = true
@@ -161,6 +178,11 @@ struct MenuBarLabel: View {
                 // En spaces between the stats read cleaner than dot separators.
                 Text(parts.joined(separator: "\u{2002}")).monospacedDigit()
             }
+        }
+        // nordicconditions://open, which Notchbar opens when its row is clicked. See MenuPopup.
+        .onOpenURL { _ in
+            NSApp.activate(ignoringOtherApps: true)
+            openWindow(id: MenuPopup.windowID)
         }
     }
 }
