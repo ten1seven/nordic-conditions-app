@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.3.2</title>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>1.3.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Fri, 11 Dec 2026 07:06:44 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Updates under the hood.</strong> Small improvements behind the scenes to keep things running smoothly.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.3.2/NordicConditions.zip"
+        sparkle:edSignature="px568Lvrj7b8Ko7kqrg0vAAfnuwBoKpncHT7/8PnAQD0WwMluH7A17CXxkmnOm1MxX3O9pBwh/VKEo8ADP8BBQ=="
+        length="4741162"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.3.1</title>
       <sparkle:version>8</sparkle:version>
       <sparkle:shortVersionString>1.3.1</sparkle:shortVersionString>
