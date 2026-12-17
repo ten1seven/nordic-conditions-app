@@ -3,6 +3,24 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.3.3</title>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>1.3.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 17 Dec 2026 12:39:42 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Catches up sooner after being offline.</strong> If your Mac wakes or starts up before Wi-Fi connects, trail reports and weather now try again within minutes instead of waiting hours for the next scheduled refresh.</li>
+          <li><strong>Easier on your battery.</strong> The app's background check now lets macOS group it with other work.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.3.3/NordicConditions.zip"
+        sparkle:edSignature="Qq0VSbnSpG6vKzxXipVhAFB/j14+a6KtVwFBoocIt92H56hzqq8bI6evp9bfZdh3PZiN2/FfZClYuABKCYVDBQ=="
+        length="4753297"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.3.2</title>
       <sparkle:version>9</sparkle:version>
       <sparkle:shortVersionString>1.3.2</sparkle:shortVersionString>
