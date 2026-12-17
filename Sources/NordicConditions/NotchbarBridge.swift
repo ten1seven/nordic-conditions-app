@@ -40,9 +40,26 @@ enum NotchbarBridge {
                 var url: String?
             }
         }
+        /// What's going on, for Ohm, Notchbar's desktop pet. Not shown in the notch.
+        var activity: [Activity]?
+
+        struct Activity: Encodable {
+            /// Notchbar acts out each `id` once. The same as the alert's, when there's one about it.
+            var id: String
+            /// Always news: there's nothing here to wait for.
+            var state: String
+            var kind = "snow"
+            var title: String?
+            var url: String?
+        }
     }
 
     private static var lastAlert: Payload.Alert?
+    private static var lastGrooming: Payload.Activity?
+    private static var lastSnowfall: Payload.Activity?
+    /// The new snow, in inches, at which the center's day counts as a snowy one.
+    private static let freshSnow = 1.0
+    private static var lastSnow: (center: String, inches: Double)?
     private static var lastGroomed: (center: String, date: Date)?
 
     /// Whether Notchbar is still installed. Its folder outlives it, so the folder alone would keep
@@ -89,10 +106,21 @@ enum NotchbarBridge {
             if let last = lastGroomed, last.center == center.id, groomed > last.date, Calendar.current.isDateInToday(groomed) {
                 lastAlert = .init(id: "groomed-\(center.id)-\(Int(groomed.timeIntervalSince1970))",
                                   text: "Fresh grooming at \(center.shortName)", detail: detail.dropFirst().joined(separator: " · "))
+                lastGrooming = lastAlert.map { .init(id: $0.id, state: "news", title: $0.text, url: payload.action) }
             }
             lastGroomed = (center.id, groomed)
         }
+        // Fresh snow there: the 24-hour total passing an inch, once a day. No alert, only Ohm in a beanie.
+        if let inches = state?.conditions?.snow24hIn {
+            if let last = lastSnow, last.center == center.id, last.inches < freshSnow, inches >= freshSnow {
+                let day = Int(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)
+                lastSnowfall = .init(id: "snow-\(center.id)-\(day)", state: "news", title: "Fresh snow at \(center.shortName)", url: payload.action)
+            }
+            lastSnow = (center.id, inches)
+        }
         payload.alert = lastAlert
+        let news = [lastGrooming, lastSnowfall].compactMap { $0 }
+        payload.activity = news.isEmpty ? nil : news
         guard let data = try? JSONEncoder().encode(payload) else { return }
         guard data != lastWritten || lastWriteDate < .now.addingTimeInterval(-ttl / 3) else { return }
         do {
