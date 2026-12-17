@@ -3,6 +3,23 @@
   <channel>
     <title>Nordic Conditions Updates</title>
     <item>
+      <title>Version 1.3.4</title>
+      <sparkle:version>11</sparkle:version>
+      <sparkle:shortVersionString>1.3.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 17 Dec 2026 13:25:47 -0700</pubDate>
+      <description><![CDATA[
+        <ul>
+          <li><strong>Ohm dresses for the snow.</strong> With Notchbar 0.2.0 or later, Ohm, its desktop pet, puts on a beanie when your menubar center has fresh grooming, or when its 24-hour snowfall passes an inch.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/ten1seven/nordic-conditions-app/releases/download/v1.3.4/NordicConditions.zip"
+        sparkle:edSignature="kMTCRkqMW8gbskVR163jBAd001ZBSgh3z4gvv9Vkw0WcaDUku6P1Zjcvgr/YIyBsMdjVsK16rH9FTByFy9iJDA=="
+        length="4763946"
+        type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Version 1.3.3</title>
       <sparkle:version>10</sparkle:version>
       <sparkle:shortVersionString>1.3.3</sparkle:shortVersionString>
