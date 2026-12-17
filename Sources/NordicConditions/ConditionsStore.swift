@@ -60,6 +60,8 @@ final class ConditionsStore {
             timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
                 Task { await self?.refreshIfDue() }
             }
+            // Lets macOS group this wakeup with others, to save power.
+            timer?.tolerance = 10
             // Catch up after the Mac wakes; the timer doesn't fire while asleep.
             wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
                 forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
@@ -79,7 +81,7 @@ final class ConditionsStore {
     }
 
     func refreshIfDue() async {
-        if groomingSchedule.isDue(lastRefresh: lastGroomingRefresh) {
+        if groomingSchedule.isDue(lastRefresh: lastGroomingRefresh), groomingRetryAfter <= .now {
             await refreshGrooming()
         }
         await refreshWeather(dueOnly: true)
@@ -87,17 +89,35 @@ final class ConditionsStore {
         publishWidget()
     }
 
+    /// How long to wait after a refresh in which every report failed, e.g. before Wi-Fi reconnects on wake.
+    private static let groomingRetryInterval: TimeInterval = 5 * 60
+
+    /// Scheduled grooming refreshes hold off until this time, so being offline isn't retried every minute.
+    @ObservationIgnored private var groomingRetryAfter = Date.distantPast
+
     /// Weather for centers other than the menubar one refreshes at most this often. Every copy of the app
     /// shares one WeatherKit quota (500k calls a month), and only the menubar center is on screen all day.
     static let otherCentersWeatherInterval: TimeInterval = 3 * 3600
 
     /// When each center's weather was last requested, successful or not, so a failing source isn't
-    /// retried every minute.
+    /// retried every minute. See `weatherRetryInterval`.
     @ObservationIgnored private var weatherRequested: [String: Date] = [:]
 
+    /// Weather requests in a row that failed, by center.
+    @ObservationIgnored private var weatherFailures: [String: Int] = [:]
+
+    /// The wait after `failures` failed requests in a row: 5 minutes, doubling up to an hour, so weather comes
+    /// back soon after a brief loss of network but an outage doesn't use up the WeatherKit quota.
+    private static func weatherRetryInterval(failures: Int) -> TimeInterval {
+        min(5 * 60 * pow(2, Double(failures - 1)), 3600)
+    }
+
     private func isWeatherDue(_ center: Center) -> Bool {
+        // Weather is stored with the report, so it waits for one.
+        guard states[center.id]?.conditions != nil else { return false }
         let pinned = UserDefaults.standard.string(forKey: Prefs.menubarCenter) ?? Centers.defaultFeaturedID
-        let interval = center.id == pinned ? weatherInterval : max(weatherInterval, Self.otherCentersWeatherInterval)
+        var interval = center.id == pinned ? weatherInterval : max(weatherInterval, Self.otherCentersWeatherInterval)
+        if let failures = weatherFailures[center.id] { interval = min(interval, Self.weatherRetryInterval(failures: failures)) }
         // A small allowance so the schedule doesn't slip a minute on the minute tick.
         return (weatherRequested[center.id] ?? .distantPast) <= .now.addingTimeInterval(-interval + 30)
     }
@@ -215,8 +235,13 @@ final class ConditionsStore {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        await fetchReports(centers)
-        lastGroomingRefresh = .now
+        if await fetchReports(centers) {
+            lastGroomingRefresh = .now
+            groomingRetryAfter = .distantPast
+        } else {
+            // Nothing was read, so the refresh is still due; try again soon.
+            groomingRetryAfter = .now.addingTimeInterval(Self.groomingRetryInterval)
+        }
         publishWidget()
     }
 
@@ -227,8 +252,7 @@ final class ConditionsStore {
         guard !list.isEmpty else { return }
         isRefreshingWeather = true
         defer { isRefreshingWeather = false }
-        await fetchWeather(list)
-        lastWeatherRefresh = .now
+        if await fetchWeather(list) { lastWeatherRefresh = .now }
         publishWidget()
         if weatherAttribution == nil,
            states.values.contains(where: { $0.conditions?.weather?.isWeatherKit == true }) {
@@ -236,24 +260,38 @@ final class ConditionsStore {
         }
     }
 
-    private func fetchWeather(_ list: [Center]) async {
-        // Weather can use the coordinates from a center's report, so read those first.
-        for center in list { weatherRequested[center.id] = .now }
-        let targets = list.map { ($0, states[$0.id]?.conditions) }
+    /// Returns whether weather arrived for at least one center.
+    @discardableResult
+    private func fetchWeather(_ list: [Center]) async -> Bool {
+        // Weather is stored with a center's report and can use its coordinates, so skip centers without one.
+        let targets = list.compactMap { center in states[center.id]?.conditions.map { (center, $0) } }
+        for (center, _) in targets { weatherRequested[center.id] = .now }
+        var anySucceeded = false
         await withTaskGroup(of: (String, Result<WeatherSummary, Error>).self) { group in
             for (center, conditions) in targets {
                 group.addTask { (center.id, await ConditionsService.weather(for: center, conditions: conditions)) }
             }
             for await (id, result) in group {
+                switch result {
+                case .success:
+                    anySucceeded = true
+                    weatherFailures[id] = nil
+                case .failure:
+                    weatherFailures[id, default: 0] += 1
+                }
                 guard var conditions = states[id]?.conditions else { continue }
                 // On failure this keeps the last good weather and notes the error.
                 ConditionsService.apply(result, to: &conditions)
                 states[id]?.conditions = conditions
             }
         }
+        return anySucceeded
     }
 
-    private func fetchReports(_ list: [Center]) async {
+    /// Returns whether at least one report was read.
+    @discardableResult
+    private func fetchReports(_ list: [Center]) async -> Bool {
+        var anySucceeded = false
         await withTaskGroup(of: (String, Result<CenterConditions, Error>).self) { group in
             for center in list {
                 group.addTask {
@@ -262,6 +300,7 @@ final class ConditionsStore {
                 }
             }
             for await (id, result) in group {
+                if case .success = result { anySucceeded = true }
                 // Skip centers removed while their fetch was in flight.
                 guard center(id: id) != nil else { continue }
                 var state = states[id] ?? CenterState()
@@ -282,5 +321,6 @@ final class ConditionsStore {
             }
         }
         saveHistory()
+        return anySucceeded
     }
 }
